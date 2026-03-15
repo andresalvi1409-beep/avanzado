@@ -1,59 +1,212 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Type, Image as ImageIcon, Square, Trash2, RotateCw, Palette } from "lucide-react";
 
-export default function AdvancedWebsite() {
-  const [items, setItems] = useState([
-    { id: 1, title: "Artificial Intelligence", category: "Technology" },
-    { id: 2, title: "Space Exploration", category: "Science" },
-    { id: 3, title: "Ocean Life", category: "Nature" },
-  ]);
-  const [query, setQuery] = useState("");
+export default function CanvaClone() {
+  const [elements, setElements] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [textValue, setTextValue] = useState("Edit text");
+  const [color, setColor] = useState("#000000");
 
-  const filtered = items.filter((i) =>
-    i.title.toLowerCase().includes(query.toLowerCase())
-  );
+  const selected = elements.find(e => e.id === selectedId);
+
+  function addText() {
+    const id = Date.now();
+    setElements([...elements, { id, type: "text", x: 200, y: 200, text: "Heading", fontSize: 40, color: "#000", rotation: 0 }]);
+  }
+
+  function addSubText() {
+    const id = Date.now();
+    setElements([...elements, { id, type: "text", x: 200, y: 260, text: "Subheading", fontSize: 24, color: "#333", rotation: 0 }]);
+  }
+
+  function addShape() {
+    const id = Date.now();
+    setElements([...elements, { id, type: "shape", x: 300, y: 200, w: 150, h: 150, color: "#3b82f6", rotation: 0 }]);
+  }
+
+  function uploadImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+
+    const id = Date.now();
+
+    setElements([...elements, { id, type: "image", x: 250, y: 200, src: url, w: 250, rotation: 0 }]);
+  }
+
+  function deleteSelected() {
+    setElements(elements.filter(e => e.id !== selectedId));
+    setSelectedId(null);
+  }
+
+  function updateText() {
+    setElements(elements.map(el =>
+      el.id === selectedId ? { ...el, text: textValue } : el
+    ));
+  }
+
+  function updateColor() {
+    setElements(elements.map(el =>
+      el.id === selectedId ? { ...el, color } : el
+    ));
+  }
+
+  function resize(amount) {
+    setElements(elements.map(el => {
+      if (el.id !== selectedId) return el;
+
+      if (el.type === "shape") {
+        return { ...el, w: el.w + amount, h: el.h + amount };
+      }
+
+      if (el.type === "image") {
+        return { ...el, w: el.w + amount };
+      }
+
+      if (el.type === "text") {
+        return { ...el, fontSize: el.fontSize + 2 };
+      }
+
+      return el;
+    }));
+  }
+
+  function rotate() {
+    setElements(elements.map(el =>
+      el.id === selectedId ? { ...el, rotation: (el.rotation || 0) + 15 } : el
+    ));
+  }
+
+  function dragElement(id, dx, dy) {
+    setElements(elements.map(el =>
+      el.id === id ? { ...el, x: el.x + dx, y: el.y + dy } : el
+    ));
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-700 text-white p-8">
-      <motion.h1
-        className="text-4xl font-bold mb-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        Future Knowledge Hub
-      </motion.h1>
+    <div className="flex flex-col h-screen bg-gray-100">
 
-      <div className="flex gap-2 mb-6">
-        <Input
-          placeholder="Search topics..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <Button>
-          <Search size={18} />
-        </Button>
+      {/* Top bar */}
+      <div className="h-14 bg-white border-b flex items-center px-4 gap-4">
+        <h1 className="font-bold text-lg">Canva Clone</h1>
+        <Input placeholder="Search elements" className="max-w-xs" />
+        <Button>Share</Button>
+        <Button>Download</Button>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
-        {filtered.map((item) => (
-          <motion.div
-            key={item.id}
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <Card className="rounded-2xl shadow-xl">
-              <CardContent className="p-4">
-                <h2 className="text-xl font-semibold">{item.title}</h2>
-                <p className="text-sm opacity-70">{item.category}</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
+      <div className="flex flex-1 overflow-hidden">
+
+        {/* Sidebar */}
+        <div className="w-72 bg-white border-r p-4 space-y-4 overflow-y-auto">
+
+          <h2 className="font-semibold">Text</h2>
+
+          <Button onClick={addText} className="w-full flex gap-2">
+            <Type size={18}/> Add Heading
+          </Button>
+
+          <Button onClick={addSubText} className="w-full">
+            Add Subheading
+          </Button>
+
+          <h2 className="font-semibold pt-4">Elements</h2>
+
+          <Button onClick={addShape} className="w-full flex gap-2">
+            <Square size={18}/> Shape
+          </Button>
+
+          <label className="border rounded p-2 flex items-center gap-2 cursor-pointer">
+            <ImageIcon size={18}/> Upload Image
+            <input type="file" className="hidden" onChange={uploadImage} />
+          </label>
+
+          <Button onClick={deleteSelected} className="w-full flex gap-2">
+            <Trash2 size={18}/> Delete
+          </Button>
+
+          {selected && (
+            <div className="pt-4 border-t space-y-3">
+              <p className="text-sm font-semibold">Edit</p>
+
+              <Input
+                value={textValue}
+                onChange={e => setTextValue(e.target.value)}
+              />
+
+              <Button onClick={updateText}>Apply Text</Button>
+
+              <div className="flex items-center gap-2">
+                <Palette size={16}/>
+                <input
+                  type="color"
+                  value={color}
+                  onChange={e => setColor(e.target.value)}
+                />
+              </div>
+
+              <Button onClick={updateColor}>Apply Color</Button>
+
+              <div className="flex gap-2">
+                <Button onClick={() => resize(20)}>Bigger</Button>
+                <Button onClick={() => resize(-20)}>Smaller</Button>
+              </div>
+
+              <Button onClick={rotate} className="flex gap-2">
+                <RotateCw size={16}/> Rotate
+              </Button>
+            </div>
+          )}
+
+        </div>
+
+        {/* Canvas */}
+        <div className="flex-1 flex items-center justify-center overflow-auto">
+
+          <div className="relative bg-white shadow-xl" style={{ width: 900, height: 600 }}>
+
+            {elements.map(el => (
+              <motion.div
+                key={el.id}
+                drag
+                onDragEnd={(e, info) => dragElement(el.id, info.offset.x, info.offset.y)}
+                onClick={() => setSelectedId(el.id)}
+                className={`absolute cursor-move ${selectedId===el.id ? "ring-2 ring-blue-500" : ""}`}
+                style={{ left: el.x, top: el.y, transform: `rotate(${el.rotation || 0}deg)` }}
+              >
+
+                {el.type === "text" && (
+                  <div
+                    style={{ fontSize: el.fontSize, color: el.color }}
+                    className="font-bold"
+                  >
+                    {el.text}
+                  </div>
+                )}
+
+                {el.type === "shape" && (
+                  <div
+                    style={{ width: el.w, height: el.h, background: el.color }}
+                    className="rounded"
+                  />
+                )}
+
+                {el.type === "image" && (
+                  <img src={el.src} style={{ width: el.w }} />
+                )}
+
+              </motion.div>
+            ))}
+
+          </div>
+
+        </div>
+
       </div>
+
     </div>
   );
 }
