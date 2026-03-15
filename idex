@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
+
+export default function AdvancedWebsite() {
+  const [items, setItems] = useState([
+    { id: 1, title: "Artificial Intelligence", category: "Technology" },
+    { id: 2, title: "Space Exploration", category: "Science" },
+    { id: 3, title: "Ocean Life", category: "Nature" },
+  ]);
+  const [query, setQuery] = useState("");
+
+  const filtered = items.filter((i) =>
+    i.title.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-700 text-white p-8">
+      <motion.h1
+        className="text-4xl font-bold mb-6"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        Future Knowledge Hub
+      </motion.h1>
+
+      <div className="flex gap-2 mb-6">
+        <Input
+          placeholder="Search topics..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <Button>
+          <Search size={18} />
+        </Button>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-6">
+        {filtered.map((item) => (
+          <motion.div
+            key={item.id}
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <Card className="rounded-2xl shadow-xl">
+              <CardContent className="p-4">
+                <h2 className="text-xl font-semibold">{item.title}</h2>
+                <p className="text-sm opacity-70">{item.category}</p>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
